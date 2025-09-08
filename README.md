@@ -2,6 +2,8 @@
 
 A comprehensive web-based control dashboard for DJI Tello drones with real-time video streaming, keyboard/touch controls, and Progressive Web App (PWA) capabilities.
 
+![Dashboard Screenshot](dashboard.png)
+
 ## 🌟 Features
 
 ### 🎮 Dual Control Modes
