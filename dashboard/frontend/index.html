@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🚁 Tello Drone Dashboard</title>
+    
+    <!-- PWA Configuration -->
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="description" content="Real-time control dashboard for DJI Tello drone">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%231e3a8a'/%3E%3Ctext x='50' y='60' text-anchor='middle' fill='white' font-size='40'%3E🚁%3C/text%3E%3C/svg%3E">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/main.css">
+    
+    <!-- Prevent zoom on mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+</head>
+<body>
+    <!-- Header with Status Indicators -->
+    <header class="header">
+        <div class="status-bar">
+            <div class="status-item" id="connection-status">
+                <span class="status-icon">📶</span>
+                <span class="status-text">Disconnected</span>
+            </div>
+            <div class="status-item" id="drone-status">
+                <span class="status-icon">🚁</span>
+                <span class="status-text">Not Flying</span>
+            </div>
+            <div class="status-item" id="battery-status">
+                <span class="status-icon">🔋</span>
+                <span class="status-text">---%</span>
+            </div>
+            <div class="status-item" id="video-status">
+                <span class="status-icon">📹</span>
+                <span class="status-text">No Video</span>
+            </div>
+        </div>
+        <h1 class="title">🚁 Tello Drone Dashboard</h1>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="dashboard">
+        <!-- Left Panel: Controls -->
+        <section class="control-panel">
+            <div class="panel-header">
+                <h2>Flight Controls</h2>
+                <div class="device-type" id="device-type">Desktop</div>
+            </div>
+            
+            <!-- Connection Controls -->
+            <div class="control-group">
+                <button id="connect-btn" class="btn btn-primary">Connect</button>
+                <button id="disconnect-btn" class="btn btn-secondary" disabled>Disconnect</button>
+            </div>
+            
+            <!-- Flight Controls -->
+            <div class="control-group">
+                <button id="takeoff-btn" class="btn btn-success" disabled>Take Off</button>
+                <button id="land-btn" class="btn btn-warning" disabled>Land</button>
+                <button id="emergency-btn" class="btn btn-danger" disabled>EMERGENCY</button>
+            </div>
+            
+            <!-- Movement Controls -->
+            <div class="movement-controls">
+                <h3>Movement</h3>
+                
+                <!-- Virtual Joystick (Mobile) -->
+                <div id="joystick-container" class="joystick-container">
+                    <div id="joystick" class="joystick">
+                        <div id="joystick-knob" class="joystick-knob"></div>
+                    </div>
+                    <div class="joystick-label">Move Drone</div>
+                </div>
+                
+                <!-- Keyboard Controls (Desktop) -->
+                <div id="keyboard-controls" class="keyboard-controls">
+                    <div class="keyboard-info">
+                        <p><strong>Keyboard Controls:</strong></p>
+                        <p>W/S: Forward/Backward</p>
+                        <p>A/D: Left/Right</p>
+                        <p>Q/E: Rotate Left/Right</p>
+                        <p>R/F: Up/Down</p>
+                        <p>Space: Emergency Stop</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Speed Controls -->
+            <div class="speed-controls">
+                <h3>Speed Settings</h3>
+                <div class="speed-slider">
+                    <label for="movement-speed">Movement Speed:</label>
+                    <input type="range" id="movement-speed" min="10" max="100" value="30">
+                    <span id="movement-speed-value">30</span>
+                </div>
+            </div>
+            
+            <!-- Advanced Controls -->
+            <div class="advanced-controls">
+                <h3>Advanced</h3>
+                <div class="control-row">
+                    <button id="flip-forward" class="btn btn-info" disabled>Flip Forward</button>
+                    <button id="flip-back" class="btn btn-info" disabled>Flip Back</button>
+                </div>
+                <div class="control-row">
+                    <button id="flip-left" class="btn btn-info" disabled>Flip Left</button>
+                    <button id="flip-right" class="btn btn-info" disabled>Flip Right</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Video and Status -->
+        <section class="video-panel">
+            <div class="panel-header">
+                <h2>Live Video Feed</h2>
+                <div class="video-controls">
+                    <button id="start-video" class="btn btn-primary">Start Video</button>
+                    <button id="stop-video" class="btn btn-secondary" disabled>Stop Video</button>
+                    <button id="snapshot-btn" class="btn btn-info" disabled>Snapshot</button>
+                </div>
+            </div>
+            
+            <!-- Video Stream -->
+            <div class="video-container">
+                <img id="video-feed" class="video-feed" src="" alt="Video Feed">
+                <div id="video-placeholder" class="video-placeholder">
+                    <div class="placeholder-content">
+                        <span class="placeholder-icon">📹</span>
+                        <p>Video stream will appear here</p>
+                        <p>Click "Start Video" to begin</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status Information -->
+            <div class="status-panel">
+                <h3>Drone Status</h3>
+                <div class="status-grid">
+                    <div class="status-card">
+                        <span class="status-label">Battery:</span>
+                        <span id="status-battery" class="status-value">---%</span>
+                    </div>
+                    <div class="status-card">
+                        <span class="status-label">Height:</span>
+                        <span id="status-height" class="status-value">---cm</span>
+                    </div>
+                    <div class="status-card">
+                        <span class="status-label">Temperature:</span>
+                        <span id="status-temperature" class="status-value">---°C</span>
+                    </div>
+                    <div class="status-card">
+                        <span class="status-label">Speed:</span>
+                        <span id="status-speed" class="status-value">---</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Connection Log -->
+            <div class="log-panel">
+                <h3>Activity Log</h3>
+                <div id="activity-log" class="activity-log">
+                    <p class="log-entry">Dashboard initialized</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Video Modal for Fullscreen -->
+    <div id="video-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Live Video Feed</h3>
+                <button id="modal-close" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="modal-video" class="modal-video" src="" alt="Fullscreen Video">
+            </div>
+            <div class="modal-footer">
+                <button id="modal-snapshot" class="btn btn-info">Take Snapshot</button>
+                <button id="modal-close-btn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- JavaScript Modules -->
+    <script src="/static/js/controls.js"></script>
+    <script src="/static/js/keyboard.js"></script>
+    <script src="/static/js/touch.js"></script>
+    <script src="/static/js/video.js"></script>
+    
+    <!-- Initialize App -->
+    <script>
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Detect device type
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+            
+            // Update device type display
+            document.getElementById('device-type').textContent = isMobile ? 'Mobile' : 'Desktop';
+            
+            // Show appropriate controls
+            if (isMobile) {
+                document.getElementById('joystick-container').style.display = 'block';
+                document.getElementById('keyboard-controls').style.display = 'none';
+            } else {
+                document.getElementById('joystick-container').style.display = 'none';
+                document.getElementById('keyboard-controls').style.display = 'block';
+            }
+            
+            // Initialize controls
+            if (window.DroneControls) {
+                window.DroneControls.init();
+            }
+            
+            // Initialize touch controls for mobile
+            if (isMobile && window.TouchControls) {
+                window.TouchControls.init();
+            }
+            
+            // Initialize keyboard controls for desktop
+            if (!isMobile && window.KeyboardControls) {
+                window.KeyboardControls.init();
+            }
+            
+            // Initialize video
+            if (window.VideoController) {
+                window.VideoController.init();
+            }
+            
+            console.log('Tello Dashboard initialized');
+        });
+        
+        // Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

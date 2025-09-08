@@ -1,0 +1,49 @@
+{
+  "name": "Tello Drone Dashboard",
+  "short_name": "TelloDash",
+  "description": "Real-time control dashboard for DJI Tello drone",
+  "version": "1.0.0",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["utilities", "productivity", "games"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%231e3a8a'/%3E%3Ctext x='50' y='60' text-anchor='middle' fill='white' font-size='40'%3E🚁%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Take Off",
+      "short_name": "Takeoff",
+      "description": "Quick takeoff command",
+      "url": "/?action=takeoff"
+    },
+    {
+      "name": "Emergency Stop",
+      "short_name": "Emergency",
+      "description": "Emergency stop command",
+      "url": "/?action=emergency"
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+tellodrone",
+      "url": "/?action=%s"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://github.com/yourusername/tello-dashboard"
+    }
+  ]
+}
